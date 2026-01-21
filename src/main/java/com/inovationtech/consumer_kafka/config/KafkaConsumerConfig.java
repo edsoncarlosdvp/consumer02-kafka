@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import org.apache.kafka.clients.consumer.ConsumerConfig;
+import org.apache.kafka.common.serialization.StringDeserializer;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -12,7 +13,6 @@ import org.springframework.kafka.config.ConcurrentKafkaListenerContainerFactory;
 import org.springframework.kafka.core.ConsumerFactory;
 import org.springframework.kafka.core.DefaultKafkaConsumerFactory;
 import org.springframework.kafka.support.serializer.ErrorHandlingDeserializer;
-import org.springframework.kafka.support.serializer.JsonDeserializer;
 
 import com.inovationtech.consumer_kafka.record.OrderRecord;
 
@@ -24,17 +24,18 @@ public class KafkaConsumerConfig {
   private String bootstrapServers;
 
   @Bean
-  public ConsumerFactory<String, OrderRecord> ordConsumerFactory() {
+  public ConsumerFactory<String, OrderRecord> orderConsumerFactory() {
+
     Map<String, Object> configs = new HashMap<>();
-    
+
     configs.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
     configs.put(ConsumerConfig.GROUP_ID_CONFIG, "napoleon-order-processed");
     configs.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, ErrorHandlingDeserializer.class);
     configs.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, ErrorHandlingDeserializer.class);
-    configs.put(ErrorHandlingDeserializer.KEY_DESERIALIZER_CLASS, JsonDeserializer.class);
-    configs.put(ErrorHandlingDeserializer.VALUE_DESERIALIZER_CLASS, JsonDeserializer.class);
-    configs.put(JsonDeserializer.TRUSTED_PACKAGES, "*");
-    configs.put(JsonDeserializer.VALUE_DEFAULT_TYPE, "com.inovationtech.consumer_kafka.record");
+    configs.put(ErrorHandlingDeserializer.KEY_DESERIALIZER_CLASS, StringDeserializer.class);
+    configs.put(ErrorHandlingDeserializer.VALUE_DESERIALIZER_CLASS, StringDeserializer.class);
+    configs.put("spring.json.trusted.packages", "com.inovationtech.consumer_kafka.record");
+    configs.put("spring.json.value.default.type", "com.inovationtech.consumer_kafka.record.OrderRecord");
 
     return new DefaultKafkaConsumerFactory<>(configs);
   }
@@ -42,8 +43,8 @@ public class KafkaConsumerConfig {
   @Bean
   public ConcurrentKafkaListenerContainerFactory<String, OrderRecord> orderListenerContainerFactory() {
     ConcurrentKafkaListenerContainerFactory<String, OrderRecord> factory = new ConcurrentKafkaListenerContainerFactory<>();
-    factory.setConsumerFactory(ordConsumerFactory());
-    
+    factory.setConsumerFactory(orderConsumerFactory());
+
     return factory;
   }
 }
