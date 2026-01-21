@@ -2,7 +2,7 @@ spring:
   application:
     name: consumer02-kafka
   kafka:
-    bootstrap-servers: localhost:9092
+    bootstrap-servers: kafka:9092
 
 server:
-  port: 8082
+  port: 8083
