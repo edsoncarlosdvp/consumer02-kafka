@@ -8,7 +8,7 @@ import com.inovationtech.consumer_kafka.record.OrderRecord;
 
 @Service
 public class OrderService {
-  @KafkaListener(topicPartitions = @TopicPartition(topic = "napoleon-order-processed", partitions = { "1" }), containerFactory = "orderListenerContainerFactory")
+  @KafkaListener(topicPartitions = @TopicPartition(topic = "order-processed", partitions = { "1" }), containerFactory = "orderListenerContainerFactory")
   public void orderListener(OrderRecord order) {
     System.out.println("Received message consumer 01: " + order.name());
   }

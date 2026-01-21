@@ -29,13 +29,17 @@ public class KafkaConsumerConfig {
     Map<String, Object> configs = new HashMap<>();
 
     configs.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
-    configs.put(ConsumerConfig.GROUP_ID_CONFIG, "napoleon-order-processed");
+    configs.put(ConsumerConfig.GROUP_ID_CONFIG, "order-processed");
     configs.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, ErrorHandlingDeserializer.class);
     configs.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, ErrorHandlingDeserializer.class);
     configs.put(ErrorHandlingDeserializer.KEY_DESERIALIZER_CLASS, StringDeserializer.class);
     configs.put(ErrorHandlingDeserializer.VALUE_DESERIALIZER_CLASS, StringDeserializer.class);
     configs.put("spring.json.trusted.packages", "com.inovationtech.consumer_kafka.record");
     configs.put("spring.json.value.default.type", "com.inovationtech.consumer_kafka.record.OrderRecord");
+
+    // Only envoronment dev
+    configs.put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, true);
+    configs.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
 
     return new DefaultKafkaConsumerFactory<>(configs);
   }
